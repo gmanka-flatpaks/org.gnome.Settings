@@ -1,0 +1,868 @@
+app-id: org.gnome.Settings
+runtime: org.gnome.Sdk
+runtime-version: '49'
+sdk: org.gnome.Sdk
+command: gnome-control-center
+finish-args:
+  - --device=dri
+  - --env=DCONF_USER_CONFIG_DIR=.config/dconf
+  - --filesystem=host
+  - --own-name=org.gnome.SessionManager
+  - --share=ipc
+  - --share=network
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --socket=session-bus
+  - --socket=system-bus
+  - --socket=wayland
+build-options:
+  cflags: -O2 -g
+  cxxflags: -O2 -g
+  env:
+    V: '1'
+  build-args:
+    - --share=network
+x-run-args:
+  - --verbose
+cleanup:
+  - /include
+  - /share/aclocal
+  - /man
+  - /share/man
+  - /share/gtk-doc
+  - /share/vala
+  - '*.la'
+  - '*.a'
+modules:
+  - name: pwquality
+    buildsystem: autotools
+    config-opts:
+      - --disable-python-bindings
+      - --prefix=/app
+    sources:
+      - type: git
+        url: https://github.com/libpwquality/libpwquality.git
+        tag: libpwquality-1.4.5
+        x-checker-data:
+          type: git
+          tag-pattern: ^libpwquality-([0-9.]+)$
+        commit: 5490e96a3dd6ed7371435ca5b3ccef98bdb48b5a
+  - name: intltool
+    cleanup:
+      - '*'
+    sources:
+      - type: archive
+        url: https://launchpad.net/intltool/trunk/0.51.0/+download/intltool-0.51.0.tar.gz
+        sha256: 67c74d94196b153b774ab9f89b2fa6c6ba79352407037c8c14d5aeb334e959cd
+  - name: polkit
+    buildsystem: meson
+    config-opts:
+      - -Dauthfw=shadow
+    rm-configure: true
+    cleanup:
+      - /bin/*
+      - /etc/pam.d
+      - /etc/dbus-1
+      - /share/dbus-1/system-services/*
+      - /share/polkit-1
+      - /lib/polkit-1
+    sources:
+      - type: git
+        url: https://gitlab.freedesktop.org/polkit/polkit.git
+        tag: '124'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 82f0924dc0eb23b9df68e88dbaf9e07c81940a5a
+  - name: json-c
+    buildsystem: cmake
+    config-opts:
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    sources:
+      - type: git
+        url: https://github.com/json-c/json-c.git
+        tag: json-c-0.18-20240915
+        x-checker-data:
+          type: git
+          tag-pattern: ^json-c-([0-9][0-9.-]*)$
+        commit: 41a55cfcedb54d9c1874f2f0eb07b504091d7e37
+  - name: accountsservice
+    buildsystem: meson
+    config-opts:
+      - -Dsystemdsystemunitdir=no
+      - -Dintrospection=false
+      - -Dvapi=false
+    sources:
+      - type: git
+        url: https://gitlab.freedesktop.org/accountsservice/accountsservice
+        branch: main
+  - name: libusb1
+    buildsystem: autotools
+    config-opts:
+      - --disable-udev
+    sources:
+      - type: git
+        url: https://github.com/libusb/libusb.git
+        tag: v1.0.29
+        x-checker-data:
+          type: git
+          tag-pattern: ^v?([0-9.]+)$
+        commit: 15a7ebb4d426c5ce196684347d2b7cafad862626
+  - name: gusb
+    buildsystem: meson
+    config-opts:
+      - -Ddocs=false
+      - -Dtests=false
+      - -Dvapi=false
+    sources:
+      - type: git
+        url: https://github.com/hughsie/libgusb.git
+        tag: 0.4.9
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: ed31c8134d80d006bd45450e84180be2a7c0742e
+  - name: udev
+    config-opts:
+      - --disable-hwdb
+      - --disable-logging
+      - --disable-gudev
+      - --disable-introspection
+      - --disable-keymap
+      - --disable-mtd_probe
+    cleanup:
+      - /include
+      - /etc
+      - /libexec
+      - /sbin
+      - /lib/pkgconfig
+      - /man
+      - /share/aclocal
+      - /share/doc
+      - /share/gtk-doc
+      - /share/man
+      - /share/pkgconfig
+      - '*.la'
+      - '*.a'
+    sources:
+      - type: git
+        url: https://github.com/gentoo/eudev.git
+        tag: v3.2.14
+        x-checker-data:
+          type: git
+          tag-pattern: ^v?([0-9.]+)$
+        commit: 9e7c4e744b9e7813af9acee64b5e8549ea1fbaa3
+  - name: colord
+    buildsystem: meson
+    config-opts:
+      - -Dargyllcms_sensor=false
+      - -Dbash_completion=false
+      - -Dman=false
+      - -Dudev_rules=false
+      - -Dsystemd=false
+      - -Dvapi=false
+      - -Ddocs=false
+      - -Dtests=false
+      - -Dinstalled_tests=false
+    sources:
+      - type: git
+        url: https://github.com/hughsie/colord.git
+        tag: 1.4.8
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: e3ee294acdc53d7f191e1090631d75f471e59d82
+  - name: colord-gtk
+    buildsystem: meson
+    config-opts:
+      - -Dman=false
+    sources:
+      - type: git
+        url: https://github.com/hughsie/colord-gtk.git
+        tag: 0.3.1
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: b5a0ca3c512277842011757d9ce2efbfd6a8d888
+  - name: rest
+    buildsystem: meson
+    config-opts:
+      - -Dgtk_doc=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/librest.git
+        tag: 0.10.2
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: f07d28f4bd7999c9d0c2bac60e7130a136f07b74
+  - name: gnome-online-accounts
+    buildsystem: meson
+    build-options:
+      cflags: -Wno-error
+    config-opts:
+      - -Ddocumentation=false
+      - -Dintrospection=false
+      - -Dvapi=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/gnome-online-accounts.git
+        tag: 3.57.1
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 2aed1ee575c221bd4a6d6705523a6aefbdd73f3e
+    modules:
+      - name: keyutils
+        buildsystem: simple
+        build-commands:
+          - sed -i '/request-key.conf/d' Makefile
+          - make NO_ARLIB=1 BINDIR=/app/bin SBINDIR=/app/sbin LIBDIR=/app/lib INCLUDEDIR=/app/include
+            MANDIR=/app/share/man SHAREDIR=/app install
+        sources:
+          - type: git
+            url: https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git
+            tag: v1.6.3
+            x-checker-data:
+              type: git
+              tag-pattern: ^v?([0-9.]+)$
+            commit: cb3bb194cca88211cbfcdde2f10c0f43c3fb8ec3
+  - name: gnome-desktop
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/gnome-desktop.git
+        tag: '44.4'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 33516379260c09db7435432c7a250ce64afaad6e
+  - name: geocode-glib
+    buildsystem: meson
+    config-opts:
+      - -Denable-installed-tests=false
+      - -Denable-introspection=false
+      - -Denable-gtk-doc=false
+      - -Dsoup2=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/geocode-glib.git
+        tag: 3.26.4
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 210abe69d68e38947106f4680631c369b0c23189
+  - name: libgweather
+    buildsystem: meson
+    config-opts:
+      - -Denable_vala=false
+      - -Dgtk_doc=false
+      - -Dintrospection=false
+      - -Dtests=false
+    modules:
+      - name: gweather-locations
+        buildsystem: meson
+        sources:
+          - type: git
+            url: https://gitlab.gnome.org/GNOME/gweather-locations
+            tag: '2026.1'
+            x-checker-data:
+              type: git
+              tag-pattern: ^([0-9.]+)$
+            commit: bd37b6bf7c233a6646eba8ed88b9357b0f43d373
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/libgweather.git
+        tag: 4.4.0
+        x-checker-data:
+          type: git
+          tag-pattern: ^((?!40\.)[0-9.]+)$
+        commit: da86a2a429b80bd96af31113815b2af3707284c8
+  - name: upower
+    buildsystem: meson
+    config-opts:
+      - -Dsystemdsystemunitdir=/app/lib/systemd/system
+      - -Dudevrulesdir=/app/lib/udev
+      - -Dudevhwdbdir=/app/lib/udev
+      - -Dgtk-doc=false
+      - -Dman=false
+      - -Dintrospection=disabled
+    sources:
+      - type: git
+        url: https://gitlab.freedesktop.org/upower/upower.git
+        tag: v1.91.0
+        x-checker-data:
+          type: git
+          tag-pattern: ^v?([0-9.]+)$
+        commit: d79841fe402fd23b18bcbf460bffab46fa14e740
+  - name: libwacom
+    buildsystem: meson
+    config-opts:
+      - -Ddocumentation=disabled
+      - -Dtests=disabled
+    sources:
+      - type: git
+        url: https://github.com/linuxwacom/libwacom.git
+        tag: libwacom-2.18.0
+        x-checker-data:
+          type: git
+          tag-pattern: ^libwacom-([0-9.]+)$
+        commit: 44df53b14b008a8252427aa6b41128efada43b3a
+  - name: libndp
+    buildsystem: autotools
+    sources:
+      - type: git
+        url: https://github.com/jpirko/libndp.git
+        tag: v1.9
+        x-checker-data:
+          type: git
+          tag-pattern: ^v?([0-9.]+)$
+        commit: 2730638bf88984b09531813974f9bd14e1a50165
+  - name: NetworkManager
+    buildsystem: meson
+    build-options:
+      cflags: -ltinfo
+      cxxflags: -ltinfo
+    config-opts:
+      - -Dlibaudit=no
+      - -Ddbus_conf_dir=/app/etc/dbus-1/system.d
+      - -Ddnsmasq=/usr/bin/true
+      - -Ddocs=false
+      - -Dintrospection=false
+      - -Diptables=/usr/bin/true
+      - -Dlibpsl=false
+      - -Dmodem_manager=false
+      - -Dnm_cloud_setup=false
+      - -Dnbft=false
+      - -Dnmtui=false
+      - -Dovs=false
+      - -Dppp=false
+      - -Dqt=false
+      - -Dselinux=false
+      - -Dsession_tracking=no
+      - -Dsystemdsystemunitdir=/app/lib/systemd/system
+      - -Dudev_dir=/app/lib/udev
+      - -Dsystemd_journal=false
+      - -Dtests=no
+      - -Dvapi=false
+    sources:
+      - type: git
+        url: https://gitlab.freedesktop.org/NetworkManager/NetworkManager.git
+        tag: 1.54.3
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 8caccc6bed0b56528ef3d880af1c217bb8d24419
+  - name: mobile-broadband-provider-info
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/mobile-broadband-provider-info.git
+        tag: '20251101'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9]+)$
+        commit: 18cb97517d9c831e1d2ec057e62d04fd3665e10f
+  - name: libnma
+    buildsystem: meson
+    config-opts:
+      - -Dlibnma_gtk4=true
+      - -Dgtk_doc=false
+      - -Dintrospection=false
+      - -Dvapi=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/libnma.git
+        tag: 1.10.6
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 3e324b69d0d74c8693fb58b9ee66efe0bad6cb34
+  - name: network-manager-applet
+    buildsystem: meson
+    config-opts:
+      - -Dappindicator=no
+      - -Dwwan=false
+      - -Dselinux=false
+      - -Dteam=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/network-manager-applet.git
+        tag: 1.36.0
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 8accd508caa0400304a01da718eeab587ee8fb04
+  - name: NetworkManager-openvpn
+    config-opts:
+      - --with-gnome
+      - --with-gtk4
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/NetworkManager-openvpn.git
+        tag: 1.12.5
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: d03d6a636866e9be9fbec7977ef377c191fb2988
+  - name: NetworkManager-vpnc
+    config-opts:
+      - --with-gnome
+      - --with-gtk4
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/NetworkManager-vpnc.git
+        tag: 1.4.0
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: e915b09ed53edda9536858cab9a67ec491c2e2f2
+  - name: ModemManager
+    buildsystem: meson
+    config-opts:
+      - -Dintrospection=false
+      - -Dbash_completion=false
+      - -Dudevdir=/app/lib/udev
+      - -Dsystemdsystemunitdir=/app/lib/systemd/system
+      - -Ddbus_policy_dir=/app/etc/dbus-1/system.d
+      - -Dsystemd_journal=false
+      - -Dtests=false
+      - -Dman=false
+      - -Dfuzzer=false
+      - -Dexamples=false
+      - -Dmbim=false
+      - -Dplugin_dell=disabled
+      - -Dplugin_foxconn=disabled
+      - -Dplugin_fibocom=disabled
+      - -Dqmi=false
+      - -Dqrtr=false
+    sources:
+      - type: git
+        url: https://gitlab.freedesktop.org/mobile-broadband/ModemManager.git
+        tag: 1.24.2
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: f2b9ab1ad78d322f32134a444b5b54c6e8160e19
+  - name: gnome-settings-daemon
+    buildsystem: meson
+    config-opts:
+      - -Dudev_dir=/app/lib/udev
+      - -Dsystemd=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/gnome-settings-daemon.git
+        tag: '49.1'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: bed5961805b55b361fa5a291d943e1e7aa3efdab
+    modules:
+      - name: libcanberra
+        sources:
+          - type: archive
+            url: http://0pointer.de/lennart/projects/libcanberra/libcanberra-0.30.tar.xz
+            sha256: c2b671e67e0c288a69fc33dc1b6f1b534d07882c2aceed37004bf48c601afa72
+        config-opts:
+          - --disable-alsa
+          - --disable-null
+          - --disable-oss
+  - name: gsound
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/gsound.git
+        tag: 1.0.3
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 95d36d60cf53e0e7c5d5325e0f1f4fc765a611ae
+  - name: gnome-bluetooth
+    buildsystem: meson
+    config-opts:
+      - -Dintrospection=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/gnome-bluetooth.git
+        tag: '47.1'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: f9ad046ebace766c254005c882512df2fc5608e7
+  - name: openldap
+    buildsystem: autotools
+    config-opts:
+      - --disable-slapd
+    sources:
+      - type: git
+        url: https://git.openldap.org/openldap/openldap.git
+        tag: OPENLDAP_REL_ENG_2_6_12
+        x-checker-data:
+          type: git
+          tag-pattern: ^OPENLDAP_REL_ENG_([0-9_]+)$
+        commit: bc5641c6f878c3a3ef9f83861cd3a1cac0485f22
+  - name: libtirpc
+    buildsystem: autotools
+    sources:
+      - type: git
+        url: git://linux-nfs.org/~steved/libtirpc.git
+        tag: libtirpc-1-3-7
+        x-checker-data:
+          type: git
+          tag-pattern: ^libtirpc-([0-9-]+)$
+        commit: 5bd87617e4b3129e76e79847c95bdea4b1290d9f
+      - type: shell
+        commands:
+          - chmod +x autogen.sh
+  - name: rpcsvc-proto
+    buildsystem: autotools
+    sources:
+      - type: git
+        url: https://github.com/thkukuk/rpcsvc-proto.git
+        tag: v1.4.4
+        x-checker-data:
+          type: git
+          tag-pattern: ^v?([0-9.]+)$
+        commit: c65926005e50da02a4da3e26abc42eded36cd19d
+  - name: lmdb
+    buildsystem: simple
+    build-commands:
+      - cd libraries/liblmdb/ && make prefix=/app install
+    sources:
+      - type: git
+        url: https://github.com/LMDB/lmdb.git
+        tag: LMDB_0.9.35
+        x-checker-data:
+          type: git
+          tag-pattern: ^LMDB_([0-9.]+)$
+        commit: 69087ced3cb6082f7dcfb4fc2dcaa3b68a7e2e8c
+  - name: yapp-driver
+    buildsystem: simple
+    build-commands:
+      - perl Makefile.PL
+      - make install -j1
+    build-options:
+      env:
+        PERL5LIB: /app/lib/perl5/
+        PERL_MM_OPT: INSTALL_BASE=/app
+    cleanup:
+      - '*'
+    sources:
+      - type: archive
+        url: https://cpan.metacpan.org/authors/id/W/WB/WBRASWELL/Parse-Yapp-1.21.tar.gz
+        sha256: 3810e998308fba2e0f4f26043035032b027ce51ce5c8a52a8b8e340ca65f13e5
+  - name: samba
+    buildsystem: autotools
+    config-opts:
+      - --without-json
+      - --without-ad-dc
+      - --without-pam
+    build-options:
+      env:
+        PERL5LIB: /app/lib/perl5/
+        PERL_MM_OPT: INSTALL_BASE=/app
+    sources:
+      - type: git
+        url: https://github.com/samba-team/samba.git
+        tag: samba-4.23.5
+        x-checker-data:
+          type: git
+          tag-pattern: ^samba-([0-9.]+)$
+        commit: 028df22e46c41daada4707e0bde90607e9e06958
+  - name: libgtop2
+    buildsystem: autotools
+    config-opts:
+      - --disable-introspection
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/libgtop.git
+        branch: master
+  - name: udisks
+    buildsystem: autotools
+    config-opts:
+      - --disable-introspection
+      - --disable-lvm2
+      - --enable-daemon=no
+      - --with-systemdsystemunitdir=/app/lib/systemd/system
+      - --with-tmpfilesdir=/app/lib/tmpfiles.d
+    sources:
+      - type: git
+        url: https://github.com/storaged-project/udisks.git
+        tag: udisks-2.11.0
+        x-checker-data:
+          type: git
+          tag-pattern: ^udisks-([0-9.]+)$
+        commit: f4d454560e82361ca4e2245f6373b5d2f7567b46
+  - name: python3-jinja2
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --exists-action=i --no-index --find-links="file://${PWD}"
+        --prefix=${FLATPAK_DEST} "jinja2" --no-build-isolation
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/1d/97/2288fe498044284f39ab8950703e88abbac2abbdf65524d576157af70556/MarkupSafe-2.1.1.tar.gz
+        sha256: 7f91197cc9e48f989d12e4e6fbc46495c446636dfc81b9ccf50bb0ec74b91d4b
+      - type: file
+        url: https://files.pythonhosted.org/packages/bc/c3/f068337a370801f372f2f8f6bad74a5c140f6fda3d9de154052708dd3c65/Jinja2-3.1.2-py3-none-any.whl
+        sha256: 6088930bfe239f0e6710546ab9c19c9ef35e29792895fed6e6e31a023a182a61
+  - name: python3-attrs
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --exists-action=i --no-index --find-links="file://${PWD}"
+        --prefix=${FLATPAK_DEST} "attrs" --no-build-isolation
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/f0/eb/fcb708c7bf5056045e9e98f62b93bd7467eb718b0202e7698eb11d66416c/attrs-23.1.0-py3-none-any.whl
+        sha256: 1f28b4522cdc2fb4256ac1a020c78acf9cba2c6b461ccd2c126f3aa8e8335d04
+  - name: libei
+    buildsystem: meson
+    config-opts:
+      - -Dliboeffis=disabled
+      - -Dtests=disabled
+    sources:
+      - type: git
+        url: https://gitlab.freedesktop.org/libinput/libei.git
+        tag: 1.5.0
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 19b64535408aa47abbc8151bc2c925afd6583851
+  - name: python3-docutils
+    buildsystem: simple
+    build-commands:
+      - pip3 install --verbose --exists-action=i --no-index --find-links="file://${PWD}"
+        --prefix=${FLATPAK_DEST} "docutils" --no-build-isolation
+    sources:
+      - type: file
+        url: https://files.pythonhosted.org/packages/8f/d7/9322c609343d929e75e7e5e6255e614fcc67572cfd083959cdef3b7aad79/docutils-0.21.2-py3-none-any.whl
+        sha256: dafca5b9e384f0e419294eb4d2ff9fa826435bf15f15b7bd45723e8ad76811b2
+  - name: mutter
+    buildsystem: meson
+    config-opts:
+      - -Dxwayland=false
+      - -Dbash_completion=false
+      - -Dremote_desktop=false
+      - -Degl_device=false
+      - -Dstartup_notification=false
+      - -Dintrospection=true
+      - -Ddocs=false
+      - -Dtests=disabled
+      - -Dprofiler=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/gnome/mutter.git
+        tag: '49.3'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 61659d33d6046c0af99db38c6adb956634c2da04
+    modules:
+      - name: libdisplay-info
+        buildsystem: meson
+        sources:
+          - type: git
+            url: https://gitlab.freedesktop.org/emersion/libdisplay-info.git
+            tag: 0.3.0
+            x-checker-data:
+              type: git
+              tag-pattern: ^([0-9.]+)$
+            commit: 47a5590e9c4eb35d67651b8c05a55f1a48259329
+        modules:
+          - name: hwdata
+            config-opts:
+              - --prefix=/app
+              - --datadir=/app/share
+              - --disable-blacklist
+            sources:
+              - type: git
+                url: https://github.com/vcrhonek/hwdata.git
+                tag: v0.403
+                x-checker-data:
+                  type: git
+                  tag-pattern: ^v?([0-9.]+)$
+                commit: bb56be59220b34d79160b73bd24eb36952dc8c63
+      - name: libinput
+        buildsystem: meson
+        config-opts:
+          - -Dmtdev=false
+        sources:
+          - type: git
+            url: https://gitlab.freedesktop.org/libinput/libinput.git
+            tag: 1.30.901
+            x-checker-data:
+              type: git
+              tag-pattern: ^([0-9.]+)$
+            commit: e0ba5591171433bd42607232f8f961aebbd7857e
+      - name: libxcvt
+        buildsystem: meson
+        sources:
+          - type: git
+            url: https://gitlab.freedesktop.org/xorg/lib/libxcvt.git
+            tag: libxcvt-0.1.3
+            x-checker-data:
+              type: git
+              tag-pattern: ^libxcvt-([0-9.]+)$
+            commit: dd8631c61465cc0de5e476c7a98e56528d62b163
+  - name: libical
+    buildsystem: cmake
+    config-opts:
+      - -DICAL_BUILD_DOCS=false
+      - -DICAL_GLIB=true
+      - -DLIBICAL_BUILD_TESTING=false
+    sources:
+      - type: git
+        url: https://github.com/libical/libical.git
+        tag: v3.0.20
+        x-checker-data:
+          type: git
+          tag-pattern: ^v?([0-9.]+)$
+        commit: 57ce34025066935f356fd539e6deb7a7a9952618
+  - name: evolution-data-server
+    buildsystem: cmake
+    config-opts:
+      - -DWITH_LIBDB=OFF
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/evolution-data-server.git
+        tag: 3.59.2
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: ca78efe6f98c07227f51ce71b3c36cab05850e75
+  - name: libstartup-notification
+    buildsystem: autotools
+    sources:
+      - type: git
+        url: https://gitlab.freedesktop.org/xdg/startup-notification.git
+        tag: STARTUP_NOTIFICATION_0_12
+        x-checker-data:
+          type: git
+          tag-pattern: ^STARTUP_NOTIFICATION_([0-9_]+)$
+        commit: fce365db713897a9cc6b52cac6536f4cb9c3abf1
+  - name: sassc
+    buildsystem: simple
+    sources:
+      - type: git
+        url: https://github.com/sass/libsass
+        tag: 3.6.6
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 7037f03fabeb2b18b5efa84403f5a6d7a990f460
+      - type: git
+        url: https://github.com/sass/sassc.git
+        dest: sassc
+        tag: 3.6.2
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 66f0ef37e7f0ad3a65d2f481eff09d09408f42d0
+    build-commands:
+      - make -C sassc
+      - PREFIX=/app make -C sassc install
+  - name: gnome-shell
+    buildsystem: meson
+    config-opts:
+      - -Dextensions_tool=false
+      - -Dextensions_app=false
+      - -Dgtk_doc=false
+      - -Dman=false
+      - -Dtests=false
+      - -Dnetworkmanager=false
+      - -Dportal_helper=false
+      - -Dcamera_monitor=false
+      - -Dsystemd=false
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/gnome-shell.git
+        tag: '49.3'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 6d168562aa00632bfed6caa17cd192e44767f8f1
+  - name: gnome-backgrounds
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/gnome-backgrounds.git
+        tag: '49.0'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 21c6aa31bf0236a964f9ea25ef365979f9f19903
+  - name: tecla
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/tecla.git
+        tag: '49.0'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: dd8875cfa246c727830af18640e1ff2277f48620
+  - name: malcontent
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://gitlab.freedesktop.org/pwithnall/malcontent.git
+        tag: 0.13.1
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 090042fec5181621e2fd8cfef9fc446ed86db98b
+    config-opts:
+      - -Dui=disabled
+    modules:
+      - name: systemd
+        buildsystem: meson
+        sources:
+          - type: git
+            url: https://github.com/systemd/systemd.git
+            tag: v259
+            x-checker-data:
+              type: git
+              tag-pattern: ^v?([0-9.]+)$
+            commit: 9ca433482f2281d71718718705ca8cd3bf562ad6
+        config-opts:
+          - -Drepart=disabled
+          - -Dsysupdate=disabled
+          - -Dbashcompletiondir=no
+          - -Ddbuspolicydir=/app/share/dbus-1/system.d
+          - -Ddbussessionservicedir=/app/share/dbus-1/session.d
+          - -Ddbussystemservicedir=/app/share/dbus-1/system.d
+          - -Ddbus-interfaces-dir=/app/share/dbus-1/interfaces
+          - -Dxdg-autostart=false
+          - -Dinstall-sysconfdir=false
+          - -Dsshconfdir=no
+          - -Dsshdconfdir=no
+          - -Dsshdprivsepdir=no
+      - name: pam
+        buildsystem: meson
+        sources:
+          - type: git
+            url: https://github.com/linux-pam/linux-pam.git
+            tag: v1.7.2
+            x-checker-data:
+              type: git
+              tag-pattern: ^v?([0-9.]+)$
+            commit: fe03a10115c082a8486ccbab7462139d7e4bb067
+        config-opts:
+          - -Deconf=disabled
+          - -Dvendordir=/app/share/pam
+          - -Dsecuredir=/app/share/pam/security
+          - -Dsconfigdir=/app/share/pam
+  - name: gnome-control-center
+    buildsystem: meson
+    sources:
+      - type: git
+        url: https://gitlab.gnome.org/GNOME/gnome-control-center.git
+        tag: '49.4'
+        x-checker-data:
+          type: git
+          tag-pattern: ^([0-9.]+)$
+        commit: 5af12b4ee4f5c78a0cfe971f70be56afb6d17cd9
+    config-opts:
+      - -Dsnap=false
+      - -Dtests=false
+      - -Dprofile=default
+      - -Dmalcontent=true
